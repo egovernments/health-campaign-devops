@@ -1,0 +1,72 @@
+## DIGIT 3.0 core services from the packaged charts at helm.digit.org/digit3/core
+## (the Keycloak pattern, multi-source), one core-v3-<name> Application each, in
+## namespace core-v3.
+##
+## Values: the chart merges the top-level <name>: block of hcm-demo-azure.yaml
+## (account:, idgen:) over its defaults. Those blocks point the datasource and the
+## flyway init container at egov-config/core-v3-db-url (schema core_v3), so the 3.0
+## migrations never touch the 2.9 tables in public.
+##
+## chartVersion pins the chart, and the image tag is the chart appVersion
+## (global.mode prod). Changing chartVersion here, or adding a service, needs
+## `kubectl apply -f` on this file after the merge (no app-of-apps).
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: hcm-demo-core-v3-appset-core
+  namespace: argocd
+spec:
+  generators:
+    - list:
+        elements:
+          - name: account
+            chartVersion: 3.1.4
+          - name: idgen
+            chartVersion: 3.1.3
+
+  template:
+    metadata:
+      name: 'core-v3-{{name}}'
+
+    spec:
+      project: core-v3-project
+
+      sources:
+        - repoURL: https://helm.digit.org/digit3/core
+          chart: '{{name}}'
+          targetRevision: '{{chartVersion}}'
+          helm:
+            releaseName: '{{name}}'
+            parameters:
+              - name: global.namespace
+                value: core-v3
+            valueFiles:
+              - $values/config-as-code/environments/hcm-demo-azure.yaml
+        - repoURL: git@github.com:egovernments/health-campaign-devops.git
+          targetRevision: azure-install-hcm-demo
+          ref: values
+
+      destination:
+        server: https://kubernetes.default.svc
+        namespace: core-v3
+
+      ignoreDifferences:
+        - group: apps
+          kind: Deployment
+          jsonPointers:
+            - /spec/replicas
+
+      syncPolicy:
+        automated:
+          prune: false
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
+          - ApplyOutOfSyncOnly=true
+          - ServerSideApply=true
+        retry:
+          limit: 10
+          backoff:
+            duration: 5s
+            factor: 2
+            maxDuration: 3m0s

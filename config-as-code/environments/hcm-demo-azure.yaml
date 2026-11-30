@@ -10,7 +10,7 @@ global:
 cluster-configs:
     namespaces:  
       create: true
-      values: [ backbone, cert-manager, egov, es-cluster, kafka-kraft, logging, monitoring, playground, demo ]
+      values: [ backbone, cert-manager, egov, es-cluster, kafka-kraft, logging, monitoring, playground, demo, core-v3 ]
       
     root-ingress:
       cert-issuer: letsencrypt-prod
@@ -20,7 +20,7 @@ cluster-configs:
     
     configmaps:
         egov-config:
-            namespace: [ egov, monitoring, es-cluster, demo ]
+            namespace: [ egov, monitoring, es-cluster, demo, core-v3 ]
             data:
                 db-host: hcm-demo-server-v2.postgres.database.azure.com ## Add db-host name eg: egov-demo.database.azure.com
                 db-name: healthdemo ## Add db-name
@@ -63,10 +63,28 @@ cluster-configs:
                 egov-internal-microservice-user-uuid: fa0f820c-49df-46bb-8e62-8a0ec5d9af5e
                 db-schema-names: "mz,demo"
                 boundary-hierarchy: 'MICROPLAN'
+                # ── DIGIT 3.0 services (namespace core-v3: account, idgen) ──────────
+                # Extra keys read by the digit3/core charts; 2.9 services ignore them.
+                # core-v3-db-url keeps every 3.0 table in schema core_v3, away from public.
+                core-v3-db-url: "jdbc:postgresql://hcm-demo-server-v2.postgres.database.azure.com:5432/healthdemo?currentSchema=core_v3"
+                keycloak-base-url: "http://keycloak.egov.svc.cluster.local:8080/keycloak"  # Argo CD app keycloak, namespace egov
+                platform-tenant: "default"
+                redis-port: "6379"
+                redis-address: "redis.backbone.svc.cluster.local:6379"
+                db-pool-max-size: "5"
+                db-pool-min-idle: "1"
+                db-pool-connection-timeout-ms: "30000"
+                server-tomcat-threads-max: "200"
+                smtp-host: "smtp.gmail.com"
+                smtp-port: "587"
+                mail-sender-name: "eGov Foundation"
+                # Referenced unconditionally by account/idgen; no collector on hcm-demo,
+                # and span export stays off (tracing-export-enabled "false").
+                otel-tracing-export-otlp-endpoint: "http://open-telemetry-opentelemetry-collector.monitoring.svc.cluster.local:4318/v1/traces"
                 
 
         egov-service-host:
-            namespace: [ egov, es-cluster, monitoring, demo ]
+            namespace: [ egov, es-cluster, monitoring, demo, core-v3 ]
             data:
               asset-services: "http://asset-services:8080/"
               boundary-service: 'http://boundary-service.egov:8080/'
@@ -143,6 +161,9 @@ cluster-configs:
               health-notification-service: 'http://health-notification-service.egov:8080/'
               egov-malware-detection: "http://egov-malware-detection.egov:8080/"
               egov-notification-push: "http://egov-notification-push.egov:8080/"
+              # DIGIT 3.0 hosts used by account (core-v3). TODO confirm 3.0 notify/otp services.
+              notify: "http://notify.core-v3:8080/"
+              otp: "http://otp.core-v3:8080/"
 
 disableAnnotationTimestamp: true
 
@@ -1919,3 +1940,97 @@ keycloak:
     adminSecret:
       name: db
       key: password
+
+# ══════════════════════════════════════════════════════════════════════════════
+# DIGIT 3.0 core services, deployed by Argo CD into namespace core-v3
+# (helm/charts/argo-cd/core-v3). Charts: https://helm.digit.org/digit3/core, with the
+# version pinned in the ApplicationSet; the image tag is the chart appVersion.
+# DB isolation: app datasource and flyway both use egov-config/core-v3-db-url and
+# schema core_v3, so the running 2.9 tables in public are never migrated.
+# ══════════════════════════════════════════════════════════════════════════════
+account:
+  schema-separation-mode: "false"
+  tenant-migration-enabled: "false"
+  notification-enabled: "false"  # enable once 3.0 notify is running in core-v3
+  ingress:
+    enabled: true
+    gateway: false  # no Kong on hcm-demo; route via nginx at /accounts
+    context: "accounts"
+  extraEnv:
+    app: |
+      - name: SPRING_DATASOURCE_URL
+        valueFrom:
+          configMapKeyRef:
+            name: egov-config
+            key: core-v3-db-url
+  initContainers:
+    dbMigration:
+      env: |
+        - name: "DB_URL"
+          valueFrom:
+            configMapKeyRef:
+              name: egov-config
+              key: core-v3-db-url
+        - name: "SCHEMA_TABLE"
+          value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
+        - name: "FLYWAY_USER"
+          valueFrom:
+            secretKeyRef:
+              name: db
+              key: flyway-username
+        - name: "FLYWAY_PASSWORD"
+          valueFrom:
+            secretKeyRef:
+              name: db
+              key: flyway-password
+        - name: "FLYWAY_LOCATIONS"
+          valueFrom:
+            configMapKeyRef:
+              name: egov-config
+              key: flyway-locations
+        - name: FLYWAY_SCHEMAS
+          value: core_v3
+        - name: FLYWAY_DEFAULT_SCHEMA
+          value: core_v3
+
+idgen:
+  schema-separation-mode: "false"
+  tenant-migration-enabled: "false"
+  ingress:
+    enabled: false  # internal only: http://idgen.core-v3:8080/idgen
+  extraEnv:
+    app: |
+      - name: SPRING_DATASOURCE_URL
+        valueFrom:
+          configMapKeyRef:
+            name: egov-config
+            key: core-v3-db-url
+  initContainers:
+    dbMigration:
+      env: |
+        - name: "DB_URL"
+          valueFrom:
+            configMapKeyRef:
+              name: egov-config
+              key: core-v3-db-url
+        - name: "SCHEMA_TABLE"
+          value: {{ .Values.initContainers.dbMigration.schemaTable | quote }}
+        - name: "FLYWAY_USER"
+          valueFrom:
+            secretKeyRef:
+              name: db
+              key: flyway-username
+        - name: "FLYWAY_PASSWORD"
+          valueFrom:
+            secretKeyRef:
+              name: db
+              key: flyway-password
+        - name: "FLYWAY_LOCATIONS"
+          valueFrom:
+            configMapKeyRef:
+              name: egov-config
+              key: flyway-locations
+        - name: FLYWAY_SCHEMAS
+          value: core_v3
+        - name: FLYWAY_DEFAULT_SCHEMA
+          value: core_v3
