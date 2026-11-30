@@ -1963,6 +1963,8 @@ keycloak:
 # schema core_v3, so the running 2.9 tables in public are never migrated.
 # ══════════════════════════════════════════════════════════════════════════════
 account:
+  image:
+    tag: master-ac704df   # egovio/account (global.mode dev honours image.tag)
   schema-separation-mode: "false"
   tenant-migration-enabled: "false"
   notification-enabled: "false"  # enable once 3.0 notify is running in core-v3
@@ -1979,6 +1981,8 @@ account:
             key: core-v3-db-url
   initContainers:
     dbMigration:
+      image:
+        tag: master-ac704df   # egovio/account-db
       env: |
         - name: "DB_URL"
           valueFrom:
@@ -2008,6 +2012,10 @@ account:
           value: core_v3
 
 idgen:
+  # Pinned to the chart 3.1.3 appVersion. With global.mode dev an unset tag falls back
+  # to the common chart default "latest" for idgen-db, so both tags must stay set.
+  image:
+    tag: dev-flyway-7068862   # egovio/idgen
   schema-separation-mode: "false"
   tenant-migration-enabled: "false"
   ingress:
@@ -2021,6 +2029,8 @@ idgen:
             key: core-v3-db-url
   initContainers:
     dbMigration:
+      image:
+        tag: dev-flyway-7068862   # egovio/idgen-db
       env: |
         - name: "DB_URL"
           valueFrom:
