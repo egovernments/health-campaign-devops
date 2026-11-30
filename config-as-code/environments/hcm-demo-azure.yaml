@@ -165,6 +165,13 @@ cluster-configs:
               notify: "http://notify.core-v3:8080/"
               otp: "http://otp.core-v3:8080/"
 
+    secrets:
+        # account and idgen read the db secret twice: the flyway init container
+        # (flyway-username/flyway-password) and the app container (username/password).
+        # The chart default is [ egov, demo ]; core-v3 needs its own copy.
+        db:
+            namespace: [ egov, demo, core-v3 ]
+
 disableAnnotationTimestamp: true
 
 employee:
