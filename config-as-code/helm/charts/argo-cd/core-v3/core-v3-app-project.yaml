@@ -1,0 +1,22 @@
+## Project for the DIGIT 3.0 core services (account, idgen) on hcm-demo.
+## They run in their own namespace, core-v3, so the running 2.9 services in egov
+## (localization, egov-idgen, ...) are not affected. Destinations allow core-v3 only.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: core-v3-project
+  namespace: argocd
+spec:
+  description: DIGIT 3.0 core services (account, idgen) in namespace core-v3
+  sourceRepos:
+    - https://helm.digit.org/digit3/core                         # packaged 3.0 charts
+    - git@github.com:egovernments/health-campaign-devops.git    # env file ($values)
+  destinations:
+    - namespace: core-v3
+      server: https://kubernetes.default.svc
+  clusterResourceWhitelist:
+    - group: ''
+      kind: Namespace
+  namespaceResourceWhitelist:
+    - group: '*'
+      kind: '*'
