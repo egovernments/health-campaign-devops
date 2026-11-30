@@ -1942,8 +1942,9 @@ keycloak:
   # No OpenTelemetry collector here and no otel-exporter-otlp-endpoint key in egov-config.
   tracing-enabled: false
   # Requests stay at the chart's 250m/512Mi (the node pool's CPU requests are
-  # near full); higher limits so startup is not throttled.
-  cpu_limits: "1"
+  # near full); higher limits so startup is not throttled. A limit does not
+  # count towards scheduling, so 2 cores needs no extra node capacity.
+  cpu_limits: "2"
   memory_limits: "1536Mi"
   serviceMonitor:
     enabled: false
