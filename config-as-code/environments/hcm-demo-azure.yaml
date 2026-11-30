@@ -47,6 +47,8 @@ cluster-configs:
                 flyway-locations: "filesystem:/flyway/sql,filesystem:/flyway/seed,filesystem:/flyway/qa"
                 kafka-brokers: "release-name-kafka-controller-headless.kafka-kraft:9092"
                 kafka-infra-brokers: "kafka-v2-infra.kafka-cluster:9092"
+                # Keycloak database; created by the keycloak chart's db-init init container.
+                keycloak-db-url: "jdbc:postgresql://hcm-demo-server-v2.postgres.database.azure.com:5432/keycloak"
                 logging-level-jdbc: "DEBUG"
                 mobile-validation-workaround: "true"
                 serializers-timezone-in-ist: "true"
@@ -1895,3 +1897,25 @@ loki:
     table_manager:
       retention_deletes_enabled: true
       retention_period: 168h  # 7 days
+
+# Keycloak (helm-charts digit3/core/keycloak), Argo CD app `keycloak`, namespace egov.
+# DB URL: egov-config keycloak-db-url. Secrets kc-db and kc-admin come from
+# cluster-configs.secrets.generic in hcm-demo-azure-secrets.yaml.
+keycloak:
+  namespace: egov
+  # Keep the env-file values; the chart tag is the chart appVersion (global.mode prod).
+  # No OpenTelemetry collector here and no otel-exporter-otlp-endpoint key in egov-config.
+  tracing-enabled: false
+  # Requests stay at the chart's 250m/512Mi (the node pool's CPU requests are
+  # near full); higher limits so startup is not throttled.
+  cpu_limits: "1"
+  memory_limits: "1536Mi"
+  serviceMonitor:
+    enabled: false
+  dbInit:
+    enabled: true
+    # Azure Flexible Server admin (CREATEROLE + CREATEDB); its password is db/password.
+    adminUser: healthegovdemo
+    adminSecret:
+      name: db
+      key: password
