@@ -68,7 +68,7 @@ cluster-configs:
       name: egov-enc-service       
 
     egov-notification-mail: 
-      namespace: egov
+      namespace: [ egov ]
       name: egov-notification-mail
 
     home-isolation-notification-mail: 

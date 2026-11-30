@@ -171,6 +171,9 @@ cluster-configs:
         # The chart default is [ egov, demo ]; core-v3 needs its own copy.
         db:
             namespace: [ egov, demo, core-v3 ]
+        # account reads SMTP_FROM_ADDRESS/USERNAME/PASSWORD from this one.
+        egov-notification-mail:
+            namespace: [ egov, core-v3 ]
 
 disableAnnotationTimestamp: true
 
