@@ -12,7 +12,7 @@ to **hcm-demo-v2** with the values from the table below.
 | Kubeconfig | `~/.kube/hcm-demo` | `~/.kube/hcm-demo-v2` |
 | Env file (values) | `config-as-code/environments/hcm-demo-azure.yaml` | `config-as-code/environments/hcm-demo-v2-azure.yaml` |
 | Secrets file (SOPS) | `config-as-code/environments/hcm-demo-azure-secrets.yaml` | `config-as-code/environments/hcm-demo-v2-azure-secrets.yaml` |
-| SOPS key | Azure Key Vault `hcm-demo-kv` | Azure Key Vault (see the file's `sops:` block) |
+| SOPS key | Azure Key Vault `hcm-demo-kv` | Azure Key Vault `hcm-demo-v2-kv` |
 
 **There is no app-of-apps.** Every file in this folder (`AppProject`,
 `ApplicationSet`, `Application`) is applied **by hand** with `kubectl apply`. Argo CD
