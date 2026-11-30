@@ -1934,7 +1934,10 @@ loki:
 # cluster-configs.secrets.generic in hcm-demo-azure-secrets.yaml.
 keycloak:
   namespace: egov
-  # Keep the env-file values; the chart tag is the chart appVersion (global.mode prod).
+  # The Argo CD app sets global.mode=dev for this chart only, so image.tag below
+  # overrides the chart appVersion. To roll out a new build, change the tag and merge.
+  image:
+    tag: keycloak-spi-bcrypt-provider-1c9d48d   # egovio/keycloak
   # No OpenTelemetry collector here and no otel-exporter-otlp-endpoint key in egov-config.
   tracing-enabled: false
   # Requests stay at the chart's 250m/512Mi (the node pool's CPU requests are
