@@ -1,0 +1,77 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: vault
+  namespace: argocd
+  # No resources-finalizer, on purpose: deleting this Application must never
+  # cascade-delete Vault and its Raft data volume.
+spec:
+  project: default
+
+  # Packaged chart from egovernments/helm-charts (charts/digit3/backbone/vault),
+  # a vendored HashiCorp vault-helm 0.29.1 (Vault 1.18.1). That chart does not
+  # read an env-file block, so every value is set inline below.
+  #
+  # Shape: one server, integrated Raft storage on a 10Gi Azure disk, in-cluster
+  # only (no ingress), Shamir seal, agent injector and CSI provider off (chart
+  # defaults), so nothing is added cluster-wide.
+  #
+  # After the first sync Vault is UNINITIALIZED and SEALED (vault-0 is Running,
+  # 0/1 Ready). Initialise it once with `vault operator init`, keep the unseal
+  # keys and root token outside the cluster, and unseal it. With the Shamir seal
+  # it must be unsealed again after every pod restart.
+  #
+  # In-cluster address: http://vault.vault.svc.cluster.local:8200
+  source:
+    repoURL: https://helm.digit.org/digit3/backbone
+    chart: vault
+    targetRevision: 3.0.1
+    helm:
+      releaseName: vault
+      valuesObject:
+        server:
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          dataStorage:
+            size: 10Gi
+            storageClass: managed-csi
+          ha:
+            # With ha.replicas 1 the chart's PDB allows no eviction at all, which
+            # blocks node drains and AKS upgrades. One replica gains nothing from
+            # a PDB, so it is not rendered.
+            disruptionBudget:
+              enabled: false
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: vault
+
+  syncPolicy:
+    automated:
+      # Never prune: Vault's data volume must not be removable by a render change.
+      prune: false
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      - ApplyOutOfSyncOnly=true
+      - ServerSideApply=true
+    retry:
+      limit: 10
+      backoff:
+        duration: 5s
+        factor: 2
+        maxDuration: 3m0s
+
+  ignoreDifferences:
+    # Recent Kubernetes fills in apiVersion/kind on volumeClaimTemplates, which
+    # the rendered StatefulSet leaves out.
+    - group: apps
+      kind: StatefulSet
+      jqPathExpressions:
+        - .spec.volumeClaimTemplates[]?.apiVersion
+        - .spec.volumeClaimTemplates[]?.kind
