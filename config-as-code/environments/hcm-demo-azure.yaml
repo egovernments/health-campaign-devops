@@ -1,4 +1,5 @@
 global:
+   mode: dev
    domain: health-demo.digit.org ## Add your Domain Name "Eg: site.mydomain.com" Do not use the dummy domain
    setup: fullsetup
    hosts:
