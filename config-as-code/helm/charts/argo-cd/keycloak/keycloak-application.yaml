@@ -30,6 +30,12 @@ spec:
       targetRevision: 3.1.1
       helm:
         releaseName: keycloak
+        # dev mode makes the chart use keycloak.image.tag from the env file;
+        # in prod mode it always runs the chart appVersion. Scoped to this app
+        # only, so other digit3 charts keep their appVersion images.
+        parameters:
+          - name: global.mode
+            value: dev
         valueFiles:
           - $values/config-as-code/environments/hcm-demo-azure.yaml
     - repoURL: git@github.com:egovernments/health-campaign-devops.git
