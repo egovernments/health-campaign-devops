@@ -118,7 +118,7 @@ into deleting the `airflow` Application or the real resources behind it.
 ## hcm-demo-v2 bring-up
 
 On the `azure-install-hcm-demo-v2` branch Airflow points at the v2 host
-(`health-demo-v2.digit.org/airflow`).
+(`health-demo.digit.org/airflow`).
 A fresh cluster needs these before the first sync:
 
 **Airflow**

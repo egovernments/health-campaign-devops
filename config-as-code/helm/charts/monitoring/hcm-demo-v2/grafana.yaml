@@ -227,14 +227,14 @@ ingress:
   enabled: true
   extraPaths:
   hosts:
-  - health-demo-v2.digit.org
+  - health-demo.digit.org
   ingressClassName: nginx
   labels: {}
   path: /monitoring
   pathType: Prefix
   tls:
   - hosts:
-    - health-demo-v2.digit.org
+    - health-demo.digit.org
     secretName: grafana-tls
 initChownData:
   enabled: true
