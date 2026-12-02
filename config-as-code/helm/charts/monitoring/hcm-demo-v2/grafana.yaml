@@ -77,8 +77,10 @@ datasources:
       name: Loki
       type: loki
       url: http://loki-stack:3100
+# Recreate: the data PVC is ReadWriteOnce, so a RollingUpdate's new pod can't attach it while
+# the old pod (often on another node) still runs -> the rollout deadlocks.
 deploymentStrategy:
-  type: RollingUpdate
+  type: Recreate
 dnsConfig: {}
 dnsPolicy:
 downloadDashboards:
