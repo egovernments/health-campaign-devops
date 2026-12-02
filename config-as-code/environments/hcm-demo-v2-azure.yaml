@@ -1,8 +1,8 @@
 global:
-   domain: health-demo-v2.digit.org ## Add your Domain Name "Eg: site.mydomain.com" Do not use the dummy domain
+   domain: health-demo.digit.org ## Add your Domain Name "Eg: site.mydomain.com" Do not use the dummy domain
    setup: fullsetup
    hosts:
-     - health-demo-v2.digit.org
+     - health-demo.digit.org
    schema:
      - mz
      - demo
@@ -27,10 +27,10 @@ cluster-configs:
                 db-url: "jdbc:postgresql://hcm-demo-v2-server.postgres.database.azure.com:5432/healthdemo" ## example: jdbc:postgresql://egov-demo.postgres.database.azure.com:5432/egov_demo
                 db-url-no-schema: "jdbc:postgresql://hcm-demo-v2-server.postgres.database.azure.com:5432/healthdemo"
                 demo-db-url: "jdbc:postgresql://hcm-demo-v2-server.postgres.database.azure.com:5432/healthdemo?currentSchema=demo"
-                domain: health-demo-v2.digit.org ## Add your Domain Name
+                domain: health-demo.digit.org ## Add your Domain Name
                 redis-host: "redis.backbone.svc.cluster.local"
                 redis-downsync-host: "redis.backbone.svc.cluster.local"
-                egov-services-fqdn-name: https://health-demo-v2.digit.org/ ## Add your Domain Name
+                egov-services-fqdn-name: https://health-demo.digit.org/ ## Add your Domain Name
                 kibana-host: http://release-name-kibana.es-cluster:5601/
                 kibana-base-path: kibana
                 state-level-tenantid-length: "1"
@@ -926,7 +926,7 @@ egov-hrms:
   memory_requests: 768Mi
   cpu_requests: 200m
   employee-applink: "https://egov-demo.egovernments.org/employee/user/login"
-  microplanWebsiteLink: "https://health-demo-v2.digit.org/console/employee/user/login"
+  microplanWebsiteLink: "https://health-demo.digit.org/console/employee/user/login"
   microplanImplementationPartner: "Console Team"
   spring-datasource-tomcat-max-active: "30"
   server-tomcat-max-threads: "200"
@@ -1882,11 +1882,11 @@ jupyterhub:
   ingress:
     enabled: true
     hosts:
-      - health-demo-v2.digit.org
+      - health-demo.digit.org
     tls:
       - hosts:
-          - health-demo-v2.digit.org
-        secretName: health-demo-v2.digit.org-tls-certs
+          - health-demo.digit.org
+        secretName: health-demo.digit.org-tls-certs
 # <<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<
 
 hcm-moz-impl:
@@ -1944,9 +1944,9 @@ prometheus:
         module: [ http_2xx ]
       static_configs:
         - targets:
-            - https://health-demo-v2.digit.org/jupyter/hub/
-            - https://health-demo-v2.digit.org/kibana-upgrade/
-            - https://health-demo-v2.digit.org/pgadmin/
+            - https://health-demo.digit.org/jupyter/hub/
+            - https://health-demo.digit.org/kibana-upgrade/
+            - https://health-demo.digit.org/pgadmin/
       relabel_configs:
         - source_labels: [ __address__ ]
           target_label: __param_target
@@ -2041,13 +2041,13 @@ superset:
   initJob:
     # Local admin, created when ADMIN_PASSWORD is in superset-secret.
     adminUsername: admin
-    adminEmail: admin@health-demo-v2.digit.org
+    adminEmail: admin@health-demo.digit.org
     resources:
       requests:
         cpu: "200m"
   auth:
     # GitHub sign-in plus username/password on the same login page.
-    # OAuth app callback: https://superset.health-demo-v2.digit.org/oauth-authorized/github
+    # OAuth app callback: https://superset.health-demo.digit.org/oauth-authorized/github
     oauth:
       enabled: true
       githubOrg: egovernments
@@ -2064,7 +2064,7 @@ superset:
   # superset), which was removed. cert-manager issues the certificate.
   ingress:
     enabled: true
-    hostName: superset.health-demo-v2.digit.org
+    hostName: superset.health-demo.digit.org
 
 # ClickHouse for analytics (helm-charts digit3/analytics/clickhouse), deployed by
 # the Argo CD app analytics-clickhouse into namespace analytics, next to

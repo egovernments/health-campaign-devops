@@ -60,7 +60,7 @@ spec:
             volumes: '[{"name": "logs", "persistentVolumeClaim": {"claimName": "airflow-logs-pvc"}}]'
             volume_mounts: '[{"name": "logs", "mountPath": "/opt/airflow/logs"}]'
           webserver:
-            base_url: https://health-demo-v2.digit.org/airflow
+            base_url: https://health-demo.digit.org/airflow
 
         # These secrets already exist in-cluster from the original `helm install`
         # (see config-as-code/argocd-apps/demo/README.md). Pinning by name instead
@@ -243,10 +243,10 @@ spec:
             path: /airflow
             pathType: ImplementationSpecific
             hosts:
-              - name: health-demo-v2.digit.org
+              - name: health-demo.digit.org
                 tls:
                   enabled: true
-                  secretName: health-demo-v2.digit.org-tls-certs
+                  secretName: health-demo.digit.org-tls-certs
 
         apiServer:
           replicas: 2
