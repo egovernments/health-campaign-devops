@@ -17,28 +17,6 @@ cluster-configs:
       namespace: egov
       appRoot: console
       serviceName: console
-
-    # Old v2 hostnames -> 308 to the same path on the new domain, so v2 short links, bookmarks and
-    # app builds pointing at -v2 keep working. Each reuses its existing cert. Remove once unused.
-    legacy-redirects:
-      - from: health-demo-v2.digit.org
-        to: health-demo.digit.org
-        namespace: egov
-        serviceName: egov-user
-        servicePort: 8080
-        secretName: health-demo-v2.digit.org-tls-certs
-      - from: superset.health-demo-v2.digit.org
-        to: superset.health-demo.digit.org
-        namespace: analytics
-        serviceName: superset
-        servicePort: 8080
-        secretName: superset.health-demo-v2.digit.org-tls-certs
-      - from: dhis2-demo-v2.digit.org
-        to: dhis2-demo.digit.org
-        namespace: dhis2
-        serviceName: dhis2
-        servicePort: 8080
-        secretName: dhis2-demo-v2-digit-org-tls
     
     configmaps:
         egov-config:
