@@ -238,7 +238,7 @@ payments-ui:
 console:
   image:
     repository: egovio/console
-    tag: ondo-proxy-f806f086a2-149
+    tag: master-8188501
   central-instance-name: egov
   central-instance-build: true
   central-instance-enabled: true
@@ -264,7 +264,7 @@ inbox:
   namespace: egov
   image:
     repository: egovio/inbox
-    tag: master-d673cfa
+    tag: master-069bc77
   replicas: 1
   hpa:
     enabled: true
@@ -351,7 +351,7 @@ egov-idgen:
 beneficiary-idgen:
   image:
     repository: egovio/beneficiary-idgen
-    tag: beneficiary-idgen-central-instance-a8d144a
+    tag: master-069bc77
   central-instance-name: egov
   central-instance-build: true
   central-instance-enabled: true
@@ -359,7 +359,7 @@ beneficiary-idgen:
     dbMigration:
       image:
         repository: egovio/beneficiary-idgen-db
-        tag: beneficiary-idgen-central-instance-a8d144a
+        tag: master-069bc77
   idformat-from-mdms: "true"
   java-args: -Dspring.profiles.active=monitoring
   autocreate-new-seq: "true"
@@ -415,12 +415,12 @@ beneficiary-idgen:
 household:
   image:
     repository: egovio/household
-    tag: master-b912a1c
+    tag: master-069bc77
   initContainers:
     dbMigration:
       image:
         repository: egovio/household-db
-        tag: master-b912a1c
+        tag: master-069bc77
   central-instance-name: egov
   central-instance-build: true
   central-instance-enabled: true
@@ -437,12 +437,12 @@ household:
 service-request:
   image:
     repository: egovio/service-request
-    tag: master-7f8a6b8
+    tag: master-069bc77
   initContainers:
     dbMigration:
       image:
         repository: egovio/service-request-db
-        tag: master-7f8a6b8
+        tag: master-069bc77
   central-instance-name: egov
   central-instance-build: true
   central-instance-enabled: true
@@ -575,9 +575,9 @@ egov-malware-detection:
 airflow-trigger-service:
   image:
     repository: egovio/airflow-trigger-service
-    tag: master-38dc577
+    tag: master-069bc77
   namespace: egov
-  initContainerImage: "egovio/airflow-trigger-service:master-38dc577"
+  initContainerImage: "egovio/airflow-trigger-service:master-069bc77"
   is-central-instance-enabled: "true"
   hpa:
     enabled: true
@@ -910,12 +910,12 @@ egov-workflow-v2:
 egov-hrms:
   image:
     repository: egovio/egov-hrms
-    tag: master-bd88994
+    tag: master-069bc77
   initContainers:
     dbMigration:
       image:
         repository: egovio/egov-hrms-db
-        tag: master-bd88994
+        tag: master-069bc77
   central-instance-name: egov
   central-instance-build: true
   central-instance-enabled: true
@@ -1025,12 +1025,12 @@ egov-accesscontrol:
 facility:
   image:
     repository: egovio/facility
-    tag: master-b3e95cd
+    tag: master-069bc77
   initContainers:
     dbMigration:
       image:
         repository: egovio/facility-db
-        tag: master-b3e95cd
+        tag: master-069bc77
   central-instance-build: true
   central-instance-name: egov
   central-instance-enabled: true
@@ -1041,12 +1041,12 @@ facility:
 project:
   image:
     repository: egovio/project
-    tag: master-b3e95cd
+    tag: master-069bc77
   initContainers:
     dbMigration:
       image:
         repository: egovio/project-db
-        tag: master-b3e95cd
+        tag: master-069bc77
   central-instance-name: egov
   central-instance-build: true
   central-instance-enabled: true
@@ -1061,12 +1061,12 @@ project:
 individual:
   image:
     repository: egovio/individual
-    tag: master-bd88994
+    tag: master-069bc77
   initContainers:
     dbMigration:
       image:
         repository: egovio/individual-db
-        tag: master-bd88994
+        tag: master-069bc77
   central-instance-name: egov
   central-instance-build: true
   central-instance-enabled: true
@@ -1092,12 +1092,12 @@ individual:
 product:
   image:
     repository: egovio/product
-    tag: master-b912a1c
+    tag: master-069bc77
   initContainers:
     dbMigration:
       image:
         repository: egovio/product-db
-        tag: master-b912a1c
+        tag: master-069bc77
   central-instance-name: egov
   central-instance-build: true
   central-instance-enabled: true
@@ -1109,12 +1109,12 @@ product:
 referralmanagement:
   image:
     repository: egovio/referralmanagement
-    tag: master-b912a1c
+    tag: master-069bc77
   initContainers:
     dbMigration:
       image:
         repository: egovio/referralmanagement-db
-        tag: master-b912a1c
+        tag: master-069bc77
   central-instance-build: true
   central-instance-name: egov
   central-instance-enabled: true
@@ -1129,12 +1129,12 @@ referralmanagement:
 pgr-services:
   image:
     repository: egovio/pgr-services
-    tag: master-d673cfa
+    tag: master-069bc77
   initContainers:
     dbMigration:
       image:
         repository: egovio/pgr-services-db
-        tag: master-d673cfa
+        tag: master-069bc77
   central-instance-build: true
   central-instance-name: egov
   central-instance-enabled: true
@@ -1142,12 +1142,12 @@ pgr-services:
 stock:
   image:
     repository: egovio/stock
-    tag: master-b912a1c
+    tag: master-069bc77
   initContainers:
     dbMigration:
       image:
         repository: egovio/stock-db
-        tag: master-b912a1c
+        tag: master-069bc77
   central-instance-name: egov
   central-instance-build: true
   central-instance-enabled: true
@@ -1159,10 +1159,10 @@ project-factory:
     dbMigration:
       image:
         repository: "project-factory-db"
-        tag: master-b3e95cd
+        tag: master-069bc77
   image:
     repository: egovio/project-factory
-    tag: master-b3e95cd
+    tag: master-069bc77
   extraEnv:
       app: |
         - name: CAMPAIGN_DELIVERY_CONDITION_TYPES
@@ -1243,12 +1243,12 @@ project-factory:
 boundary-management:
   image:
     repository: egovio/boundary-management
-    tag: master-b912a1c
+    tag: master-069bc77
   initContainers:
     dbMigration:
       image:
         repository: egovio/boundary-management-db
-        tag: master-b912a1c
+        tag: master-069bc77
   DEBUG: 'true'
   namespace: 'egov'
   logLevel: 'debug'
@@ -1310,12 +1310,12 @@ resource-generator:
 excel-ingestion:
   image:
     repository: egovio/excel-ingestion
-    tag: master-b3e95cd
+    tag: master-069bc77
   initContainers:
     dbMigration:
       image:
         repository: egovio/excel-ingestion-db
-        tag: master-b3e95cd
+        tag: master-069bc77
   extraEnv:
       app: |
         - name: EXCEL_INGESTION_OUTSIDE_HOUSEHOLD_CAMPAIGN_TYPES
@@ -1344,10 +1344,10 @@ worker-registry:
     dbMigration:
       image:
         repository: egovio/worker-registry-db
-        tag: master-b912a1c
+        tag: master-069bc77
   image:
     repository: egovio/worker-registry
-    tag: master-b912a1c
+    tag: master-069bc77
   central-instance-build: true
   central-instance-enabled: true
   central-instance-name: egov
@@ -1361,10 +1361,10 @@ health-notification-service:
     dbMigration:
       image:
         repository: egovio/health-notification-service-db
-        tag: master-b912a1c
+        tag: master-069bc77
   image:
     repository: egovio/health-notification-service
-    tag: master-b912a1c
+    tag: master-069bc77
   replicas: 1
   central-instance-build: true
   central-instance-enabled: true
@@ -1382,10 +1382,10 @@ egov-notification-push:
     dbMigration:
       image:
         repository: egovio/egov-notification-push-db
-        tag: master-7f8a6b8
+        tag: master-069bc77
   image:
     repository: egovio/egov-notification-push
-    tag: master-7f8a6b8
+    tag: master-069bc77
   replicas: 1
   central-instance-name: egov
   central-instance-build: true
@@ -1414,12 +1414,12 @@ transformer:
 health-attendance:
   image:
     repository: egovio/health-attendance
-    tag: master-5767379
+    tag: master-83efdf7
   initContainers:
     dbMigration:
       image:
         repository: egovio/health-attendance-db
-        tag: master-5767379
+        tag: master-83efdf7
   central-instance-name: egov
   central-instance-build: true
   central-instance-enabled: true
@@ -1433,12 +1433,12 @@ health-attendance:
 health-expense:
   image:
     repository: egovio/health-expense
-    tag: master-94cbb75
+    tag: master-83efdf7
   initContainers:
     dbMigration:
       image:
         repository: egovio/health-expense-db
-        tag: master-94cbb75
+        tag: master-83efdf7
   central-instance-name: egov
   central-instance-build: true
   central-instance-enabled: true
@@ -1459,12 +1459,12 @@ health-expense:
 health-muster-roll:
   image:
     repository: egovio/health-muster-roll
-    tag: master-fcb1889
+    tag: master-83efdf7
   initContainers:
     dbMigration:
       image:
         repository: egovio/health-muster-roll-db
-        tag: master-fcb1889
+        tag: master-83efdf7
   central-instance-name: egov
   central-instance-build: true
   central-instance-enabled: true
