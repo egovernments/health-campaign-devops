@@ -62,6 +62,13 @@ func main() {
 	var argStr string = ""
 	var releaseChartDir string = "../../config-as-code/product-release-charts/"
 
+	// Environment to deploy: egov-demo (AWS, default) or egov-demo-azure (set by the Azure workflow).
+	// The deployer reads config-as-code/environments/<name>.yaml and <name>-secrets.yaml.
+	envName := strings.TrimSpace(os.Getenv("DIGIT_ENV_NAME"))
+	if envName == "" {
+		envName = "egov-demo"
+	}
+
 	fmt.Println(string(Green), "\n*******  Welcome to DIGIT INSTALLATION!!! Please ensure the Pre-requsites before you proceed *********\n")
 	const sPreReq = "\bPre-requsites (Please Read Carefully):\n\tDIGIT Platform is a combination of multiple microservices that are packaged as docker containers that can be run on any supported infra like dockercompose, kubernetes, etc. Here we'll have a setup baselined for kubernetes.\nHence the following are mandatory to have it before you proceed.\n\t1. Kubernetes(K8s) Cluster.\n\t\t[a] Local: If you do not have k8s, using this link you can create k8s cluster on your local or on a VM.\n\t\t[b] Cloud: If you have your cloud account like AWS, Azure, GCP, SDC or NIC you can follow this link to create k8s.\n\t2. Post the k8s cluster creation you should get the Kubeconfig file, which you have saved in your local machine.\n\t3. Helm installed on your local, follow this link to install\n\t4. Target Env Deployment config file, refer here for the sample template and fill your env specific values.\n\t5. If you want to use encrypted values instead of plain-text for your sensitive configuration, install sops by using this link.\n\nWell! We are good to get started when all the above pre-requistes are met, if not abort it here (Ctl+c) set-it up, come back and rerun the script."
 	// Get the Proceedual of the user
@@ -163,7 +170,7 @@ func main() {
 			//if env != "" {
 			//confirm := []string{"Yes", "No"}
 
-			var goDeployCmd string = fmt.Sprintf("go run main.go deploy -c -e egov-demo %s", argStr)
+			var goDeployCmd string = fmt.Sprintf("go run main.go deploy -c -e %s %s", envName, argStr)
 			//var previewDeployCmd string = fmt.Sprintf("%s -p", goDeployCmd)
 
 			//preview, _ := sel(confirm, "Do you want to preview the k8s manifests before the actual Deployment")

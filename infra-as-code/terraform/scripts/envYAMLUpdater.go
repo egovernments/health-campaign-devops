@@ -9,6 +9,13 @@ import (
 )
 
 func main() {
+	// Environment file to update: egov-demo (AWS, default) or egov-demo-azure (set by the Azure workflow).
+	envName := strings.TrimSpace(os.Getenv("DIGIT_ENV_NAME"))
+	if envName == "" {
+		envName = "egov-demo"
+	}
+	envFile := fmt.Sprintf("../../../config-as-code/environments/%s.yaml", envName)
+
 	// Read the Terraform output from stdin
 	input, err := ioutil.ReadAll(os.Stdin)
 	if err != nil {
@@ -31,7 +38,7 @@ func main() {
 		os.Exit(1)
 	}
 	// Read the YAML file
-	yamlFile, err := ioutil.ReadFile("../../../config-as-code/environments/egov-demo.yaml")
+	yamlFile, err := ioutil.ReadFile(envFile)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error reading YAML file: %v\n", err)
 		os.Exit(1)
@@ -43,7 +50,7 @@ func main() {
 	// Write the updated YAML to stdout
 	fmt.Println(output)
 
-	err = ioutil.WriteFile("../../../config-as-code/environments/egov-demo.yaml", []byte(output), 0644)
+	err = ioutil.WriteFile(envFile, []byte(output), 0644)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error writing YAML file: %v\n", err)
 		os.Exit(1)

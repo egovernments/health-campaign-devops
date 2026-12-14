@@ -41,10 +41,10 @@ func main() {
 	replaceInFileBackend("../sample-azure/main.tf", data)
 	fmt.Println("main.tf file updated successfully!")
 
-	replaceInFile("../../../config-as-code/environments/egov-demo.yaml", data, true)
+	replaceInFile("../../../config-as-code/environments/egov-demo-azure.yaml", data, true)
 	fmt.Println("env yaml file updated successfully!")
 
-	replaceInFile("../../../config-as-code/environments/egov-demo-secrets.yaml", data, true)
+	replaceInFile("../../../config-as-code/environments/egov-demo-azure-secrets.yaml", data, true)
 	fmt.Println("env secrets yaml file updated successfully!")
 }
 

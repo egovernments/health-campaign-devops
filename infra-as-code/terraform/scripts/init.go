@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io/ioutil"
 	"log"
-	"os"
 	"regexp"
 	"strings"
 )
@@ -130,10 +129,7 @@ func replaceVariableValues(content string, data map[string]interface{}, stripQuo
 func isValidDBName(dbName string) error {
 
 	dbName = strings.TrimSpace(dbName)
-	// Strip quotes if present
-	if len(dbName) > 2 && dbName[0] == '"' && dbName[len(dbName)-1] == '"' {
-		dbName = dbName[1 : len(dbName)-1]
-	}
+	dbName = dbName[1 : len(dbName)-1]
 
 	//fmt.Println("Validating DB name")
 	// Check if the DB name starts with a letter
@@ -154,10 +150,7 @@ func isValidDBName(dbName string) error {
 func isValidClusterName(input string) error {
 	// Regular expression pattern for lowercase alphanumeric characters and hyphens
 	pattern := "^[a-z0-9-]+$"
-	// Strip quotes if present
-	if len(input) > 2 && input[0] == '"' && input[len(input)-1] == '"' {
-		input = input[1 : len(input)-1]
-	}
+	input = input[1 : len(input)-1]
 	matched, _ := regexp.MatchString(pattern, input)
 	if !matched {
 		log.Fatalf(" Cluster name can have only lowercase alphanumeric characters and hyphens")
