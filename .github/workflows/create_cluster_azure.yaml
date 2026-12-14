@@ -1,9 +1,10 @@
 name: DIGITClusterworkflow-Azure
-# Workflow for Azure deployment
+# Workflow for Azure deployment.
+# Runs only on the Azure branches. master is left out on purpose: the AWS workflow
+# (create_cluster.yaml) already runs there, and one push must not create both clouds.
 on:
   push:
     branches:
-      - master
       - release-githubactions-azure
       - githubactions-azure-hcm-2.2
 
@@ -13,6 +14,10 @@ on:
         description: 'Type "destroy" to run the terraform_infra_destruction job.'
         required: true
         default: ''
+# Environment file used by envYAMLUpdater.go and digit_installer.go (AWS uses the default, egov-demo):
+# config-as-code/environments/egov-demo-azure.yaml (+ egov-demo-azure-secrets.yaml)
+env:
+  DIGIT_ENV_NAME: egov-demo-azure
 jobs:
   Input_validation:
     if: ${{ github.event_name == 'push' }}
@@ -321,7 +326,7 @@ jobs:
           sudo mv sops-v3.7.1.linux /usr/local/bin/sops
       # Inject runtime secrets from GitHub Secrets so they are never committed.
       # The DB password must match the one Terraform gave the Postgres server.
-      - name: Inject secrets into egov-demo-secrets.yaml
+      - name: Inject secrets into egov-demo-azure-secrets.yaml
         env:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           FILESTORE_ACCOUNT: ${{ secrets.AZURE_FILESTORE_ACCOUNT_NAME }}
@@ -330,7 +335,7 @@ jobs:
           for v in DB_PASSWORD FILESTORE_ACCOUNT FILESTORE_KEY; do
             [ -n "${!v}" ] || { echo "Missing GitHub secret for $v"; exit 1; }
           done
-          f=config-as-code/environments/egov-demo-secrets.yaml
+          f=config-as-code/environments/${DIGIT_ENV_NAME}-secrets.yaml
           perl -pi -e 's/^(\s*(?:password|flywayPassword):\s*)demo123456\b.*/$1"$ENV{DB_PASSWORD}"/' "$f"
           perl -pi -e 's/^(\s*aws-key:\s*)aswedfghew\b.*/$1"$ENV{FILESTORE_ACCOUNT}"/' "$f"
           perl -pi -e 's/^(\s*aws-secret-key:\s*)xdefghgdxc\b.*/$1"$ENV{FILESTORE_KEY}"/' "$f"
