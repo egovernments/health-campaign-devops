@@ -1,0 +1,6 @@
+cluster_name = "<cluster_name>"
+environment = "<environment>"
+resource_group = "<resource_group>"
+location = "<location>"
+db_user = "<db_username>"
+db_name = "<db_name>"

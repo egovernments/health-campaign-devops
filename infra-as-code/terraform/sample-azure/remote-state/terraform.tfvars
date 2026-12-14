@@ -1,0 +1,5 @@
+environment = "<environment>"
+resource_group = "<resource_group>"
+location = "<location>"
+storage_account_name = "<storage_account_name>"
+storage_container_name = "<storage_container_name>"
