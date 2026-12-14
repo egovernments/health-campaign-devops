@@ -47,21 +47,21 @@ modules:
     dependencies:
       - "core"
     services:
-      - egovio/egov-hrms:master-c1dc738
+      - egovio/egov-hrms:master-069bc77
   - name: frontend
     dependencies:
       - "business"
     services:
       - egovio/digit-ui:feature-sso-dev-multiarch-eb9bc14cc2-454
-      - egovio/dashboard-ui:master-4e0e7fd
-      - egovio/console:ondo-proxy-f806f086a2-149
+      - egovio/dashboard-ui:master-6287da9
+      - egovio/console:master-8188501
       - egovio/core-ui:develop-548f854d1d-57
   - name: m_pgr             #PGR
     dependencies:
       - "core"
       - "business"
     services:
-      - egovio/pgr-services:master-c1dc738
+      - egovio/pgr-services:master-069bc77
   - name: dss   #dss
     dependencies:
       - "frontend"
@@ -88,26 +88,26 @@ modules:
       - "frontend"
       - "m_hcmconsole"
     services:
-      - egovio/facility:master-c1dc738
-      - egovio/product:master-c1dc738
-      - egovio/individual:master-c1dc738
+      - egovio/facility:master-069bc77
+      - egovio/product:master-069bc77
+      - egovio/individual:master-069bc77
       - egovio/transformer:transformer-final-2.1-2c59d3b
-      - egovio/stock:master-c1dc738
-      - egovio/household:master-c1dc738
-      - egovio/project:master-c1dc738
-      - egovio/referralmanagement:master-c1dc738
-      - egovio/health-attendance:master-5767379
-      - egovio/service-request:master-c1dc738
-      - egovio/health-muster-roll:master-cdc5957
-      - egovio/health-expense:master-cdc5957
-      - egovio/health-expense-calculator:master-a5e4c31
-      - egovio/payments-ui:master-2376f89
+      - egovio/stock:master-069bc77
+      - egovio/household:master-069bc77
+      - egovio/project:master-069bc77
+      - egovio/referralmanagement:master-069bc77
+      - egovio/health-attendance:master-83efdf7
+      - egovio/service-request:master-069bc77
+      - egovio/health-muster-roll:master-83efdf7
+      - egovio/health-expense:master-83efdf7
+      - egovio/health-expense-calculator:master-83efdf7
+      - egovio/payments-ui:master-6287da9
       - egovio/pdf-service:central-instance-pdf-7b3064f
-      - egovio/beneficiary-idgen:master-c1dc738
-      - egovio/inbox:master-c1dc738
-      - egovio/egov-notification-push:master-c1dc738
-      - egovio/health-notification-service:master-c1dc738
-      - egovio/worker-registry:master-c1dc738
+      - egovio/beneficiary-idgen:master-069bc77
+      - egovio/inbox:master-069bc77
+      - egovio/egov-notification-push:master-069bc77
+      - egovio/health-notification-service:master-069bc77
+      - egovio/worker-registry:master-069bc77
   - name: m_hcmconsole
     dependencies:
       - "backbone"
@@ -116,11 +116,11 @@ modules:
       - "m-health"
       - "m_hcm_microplanning"
     services:
-      - egovio/project-factory:master-c1dc738
-      - egovio/workbench-ui:master-faa252f
-      - egovio/excel-ingestion:master-c1dc738
-      - egovio/boundary-management:master-c1dc738
-      - airflow-trigger-service:master-38dc577
+      - egovio/project-factory:master-069bc77
+      - egovio/workbench-ui:master-14f2727
+      - egovio/excel-ingestion:master-069bc77
+      - egovio/boundary-management:master-069bc77
+      - airflow-trigger-service:master-069bc77
   - name: m_hcm_microplanning
     dependencies:
       - "backbone"
@@ -132,4 +132,4 @@ modules:
       - plan-service:master-b912a1c
       - resource-generator:master-b912a1c
       - census-service:master-b912a1c
-      - microplan-ui:master-88c8318
+      - microplan-ui:master-6287da9
