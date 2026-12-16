@@ -1,5 +1,6 @@
+# Region comes from the AWS_REGION / AWS_DEFAULT_REGION environment variables
+# (set from the GitHub secrets of the same name in the workflow).
 provider "aws" {
-  region = "ap-south-1"
 }
 
 resource "aws_s3_bucket" "terraform_state" {

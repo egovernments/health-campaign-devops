@@ -1,5 +1,5 @@
 
-version: v2.1
+version: v2.2
 modules:
   - name: backbone
     services:
@@ -15,7 +15,6 @@ modules:
       - redis
       - ingress-nginx
       - cert-manager
-      - zuul:v1.3.1-96b24b0d72-39
       - gateway:HCMPRE-2023-corrfix-tenantId-11a40a1
   - name: core
     dependencies:

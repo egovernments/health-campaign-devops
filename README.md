@@ -16,7 +16,7 @@ The Azure workflow sets `DIGIT_ENV_NAME=egov-demo-azure` so the scripts use the 
 
 ## Prerequisites
 
-- A GitHub account, and a fork of this repository in your organization.
+- A GitHub account, and a fork of this repository in your organization. When you fork, **untick "Copy the `master` branch only"**, so the fork also gets the `release-githubactions` and `release-githubactions-azure` branches. Fork `health-campaign-config` the same way, so it keeps its `DEMO` branch.
 - An AWS account **or** an Azure subscription.
 - An SSH key pair whose public key has read access to the config and MDMS repositories (used by git-sync). See [Generate an SSH key pair](#generate-an-ssh-key-pair).
 
@@ -38,8 +38,10 @@ In your fork, open **Settings → Secrets and variables → Actions** and add th
 |---|---|
 | `AWS_ACCESS_KEY_ID` | The IAM user's access key |
 | `AWS_SECRET_ACCESS_KEY` | The IAM user's secret key |
-| `AWS_DEFAULT_REGION` | e.g. `ap-south-1` |
-| `AWS_REGION` | e.g. `ap-south-1` |
+| `AWS_DEFAULT_REGION` | The AWS region to install in, e.g. `ap-south-1` |
+| `AWS_REGION` | The same region as `AWS_DEFAULT_REGION` |
+
+The workflow takes the region only from these two secrets: Terraform, the state bucket and `kubectl` all use it, and the cluster is placed in the first two availability zones of that region. Any AWS region works; set both secrets to the same value.
 
 ### 3. Fill in the inputs
 
@@ -55,12 +57,18 @@ The DB password `demo123456` in the secrets file must match the `db_password` th
 
 ### 4. Run it
 
-Push the changes to `release-githubactions`. Open the **Actions** tab and watch `DIGITClusterworkflow`. When it finishes, the last step prints the load balancer hostname. Point your domain (the `domain_name` from `input.yaml`) at that hostname.
+Push the changes to `release-githubactions`. Open the **Actions** tab and watch `DIGITClusterworkflow`. When it finishes, the last step prints the load balancer hostname. Point your domain (the `domain_name` from `input.yaml`) at that hostname with a **CNAME** record.
 
 To connect to the cluster from your machine:
 
 ```bash
-aws eks update-kubeconfig --region ap-south-1 --name <cluster_name>
+aws eks update-kubeconfig --region <AWS_REGION> --name <cluster_name>
+```
+
+To read the load balancer hostname yourself (the ingress controller runs in the `default` namespace; the DIGIT services run in `egov`):
+
+```bash
+kubectl get svc nginx-ingress-controller -n default -o jsonpath='{.status.loadBalancer.ingress[0].hostname}'
 ```
 
 ---
@@ -125,6 +133,12 @@ To connect to the cluster from your machine:
 az aks get-credentials --resource-group <resource_group> --name <cluster_name>
 ```
 
+To read the load balancer IP yourself (the ingress controller runs in the `default` namespace; the DIGIT services run in `egov`):
+
+```bash
+kubectl get svc nginx-ingress-controller -n default -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
+```
+
 ---
 
 ## Generate an SSH key pair
@@ -135,12 +149,41 @@ Use one of these:
 
   ```bash
   openssl genpkey -algorithm RSA -out private_key.pem
-  openssl rsa -pubout -in private_key.pem -out public_key.pem
+  ssh-keygen -y -f private_key.pem > ssh_public_key
   ```
 
 - An online generator such as https://8gwifi.org/sshfunctions.jsp. Use this for demos only, never for production.
 
-Add the public key to the GitHub account that can read the config and MDMS repositories. Put the private key in your cloud's secrets file, as described above. Don't commit a real private key to a public fork.
+Add the public key (`ssh_public_key`) to the GitHub account that can read the config and MDMS repositories. Put the private key in your cloud's secrets file, as described above: replace everything from the `BEGIN` line to the `END` line, keeping the same indentation.
+
+Don't commit `private_key.pem` or `ssh_public_key` to the repository, and don't commit a real private key to a public fork. Only the indented copy of the private key goes into the secrets file.
+
+## Service secrets and settings (both clouds)
+
+Some services need secrets that are not shipped in this repository and that the installer does not create. **Get the values from the DevOps team or HCM Product Engineering.** The keys are listed for reference in your cloud's secrets file (`egov-demo-secrets.yaml` or `egov-demo-azure-secrets.yaml`) under `cluster-configs.secrets`:
+
+| Secret | Key | Needed for |
+|---|---|---|
+| `project-factory` | `basesecret` | project-factory (campaign creation). The pod doesn't start without it. Never change it on a running cluster: it encrypts the user credentials project-factory stores. |
+| `egov-notification-push` | `fcm-service-account-key-json` | Push notifications. Needed only if you turn push on (below). |
+
+After the workflow has created the cluster, connect to it and create the secrets in the `egov` namespace:
+
+```bash
+kubectl create secret generic project-factory -n egov \
+  --from-literal=basesecret='<value from DevOps / HCM Product Engineering>'
+
+# Only if push notifications are turned on (fcm-enabled: "true")
+kubectl create secret generic egov-notification-push -n egov \
+  --from-file=fcm-service-account-key-json=<firebase-service-account.json>
+```
+
+Pods waiting for a secret start on their own once it exists.
+
+In your cloud's environment file (`egov-demo.yaml` or `egov-demo-azure.yaml`):
+
+- **Push notifications** are off by default (`egov-notification-push.fcm-enabled: "false"`). To turn them on, set it to `"true"` and add the Firebase service-account JSON above.
+- **Malware alert mails** go to `egov-malware-detection.mail-alert-recipients`. Replace the placeholder `your-team@example.com` with your team's address(es).
 
 ## Create a superuser
 
@@ -186,6 +229,18 @@ curl --location 'http://localhost:8080/user/users/_createnovalidate' \
   }
 }'
 ```
+
+## Updating an existing cluster
+
+If you redeploy an existing cluster with this version of the repository:
+
+- **zuul** is no longer installed (all traffic goes through `gateway`). A zuul deployment from an earlier install keeps running until you remove it: `helm uninstall zuul -n egov`.
+- **url-shortening** no longer has a public route. Other services still reach it inside the cluster.
+- **clamav on AWS** now uses the cluster's default storage class (`gp3`) instead of `gp2`. Kubernetes doesn't allow changing a StatefulSet's storage class, so on an AWS cluster where clamav already runs, run this once before the redeploy (it keeps the pod and its disk):
+
+  ```bash
+  kubectl delete statefulset clamav -n security --cascade=orphan
+  ```
 
 ## Remove the installation
 

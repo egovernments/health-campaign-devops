@@ -5,7 +5,7 @@ labels:
 
 # Ingress Configs
 ingress:
-  enabled: true
+  enabled: false   # no public route: HCM doesn't use short links; services call it in-cluster at http://egov-url-shortening:8080/
   zuul: false
   context: "egov-url-shortening"
 

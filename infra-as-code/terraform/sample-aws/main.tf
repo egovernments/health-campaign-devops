@@ -2,7 +2,7 @@ terraform {
   backend "s3" {
     bucket = <terraform_state_bucket_name>
     key    = "terraform-setup/terraform.tfstate"
-    region = "ap-south-1"
+    # region: taken from AWS_REGION / AWS_DEFAULT_REGION (GitHub secrets)
     # The below line is optional depending on whether you are using DynamoDB for state locking and consistency
     dynamodb_table = <terraform_state_bucket_name>
     # The below line is optional if your S3 bucket is encrypted
@@ -24,16 +24,27 @@ terraform {
   }
 }
 
+# Standard availability zones of the region the workflow runs in (AWS_REGION).
+data "aws_availability_zones" "region_azs" {
+  state = "available"
+  filter {
+    name   = "opt-in-status"
+    values = ["opt-in-not-required"]
+  }
+}
+
 locals {
-  az_to_find           = var.availability_zones[0] 
-  az_index_in_network  = index(var.network_availability_zones, local.az_to_find)
+  network_azs         = length(var.network_availability_zones) > 0 ? var.network_availability_zones : slice(sort(data.aws_availability_zones.region_azs.names), 0, 2)
+  node_azs            = length(var.availability_zones) > 0 ? var.availability_zones : [local.network_azs[1]]
+  az_to_find          = local.node_azs[0]
+  az_index_in_network = index(local.network_azs, local.az_to_find)
 }
 
 module "network" {
   source             = "../modules/kubernetes/aws/network"
   vpc_cidr_block     = "${var.vpc_cidr_block}"
   cluster_name       = "${var.cluster_name}"
-  availability_zones = "${var.network_availability_zones}"
+  availability_zones = local.network_azs
 }
 
 # PostGres DB
@@ -41,7 +52,7 @@ module "db" {
   source                        = "../modules/db/aws"
   subnet_ids                    = "${module.network.private_subnets}"
   vpc_security_group_ids        = ["${module.network.rds_db_sg_id}"]
-  availability_zone             = "${element(var.availability_zones, 0)}"
+  availability_zone             = local.node_azs[0]
   instance_class                = "db.t4g.medium"  ## postgres db instance type
   engine_version                = "15.17"   ## postgres version
   storage_type                  = "gp3"
