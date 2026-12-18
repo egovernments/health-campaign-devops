@@ -15,13 +15,15 @@ variable "vpc_cidr_block" {
 
 
 variable "network_availability_zones" {
+  type        = list(string)
   description = "Configure availability zones configuration for VPC. Leave as default for India. Recommendation is to have subnets in at least two availability zones"
-  default = ["ap-south-1a", "ap-south-1b"] #REPLACE IF NEEDED
+  default = [] # empty = first two availability zones of the region (ap-south-1a, ap-south-1b in ap-south-1)
 }
 
 variable "availability_zones" {
+  type        = list(string)
   description = "Amazon EKS runs and scales the Kubernetes control plane across multiple AWS Availability Zones to ensure high availability. Specify a comma separated list to have a cluster spanning multiple zones. Note that this will have cost implications"
-  default = ["ap-south-1b"] #REPLACE IF NEEDED
+  default = [] # empty = second zone of network_availability_zones (ap-south-1b in ap-south-1)
 }
 
 variable "kubernetes_version" {

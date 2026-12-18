@@ -69,12 +69,17 @@ env: |
   - name: KAFKA_TOPICS_PERSISTER_UNREGISTER_DEVICE_TOKEN
     value: "unregister-push-device-token"
   - name: FCM_ENABLED
-    value: "true"
-  - name: FCM_SERVICE_ACCOUNT_KEY_JSON                                                                                                                                                                                   
+    value: {{ index .Values "fcm-enabled" | default "true" | quote }}
+  {{- if eq (index .Values "fcm-enabled" | default "true" | toString) "true" }}
+  - name: FCM_SERVICE_ACCOUNT_KEY_JSON
     valueFrom:
       secretKeyRef:
-        name: egov-notification-push                                                                                                                                                                                       
+        name: egov-notification-push
         key: fcm-service-account-key-json
+  {{- else }}
+  - name: FCM_SERVICE_ACCOUNT_KEY_JSON
+    value: ""
+  {{- end }}
   - name: FCM_BATCH_SIZE
     value: "500"
   - name: STATE_LEVEL_TENANT_ID

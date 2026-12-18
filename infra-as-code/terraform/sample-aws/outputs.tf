@@ -1,3 +1,7 @@
+output "filestore_bucket_name" {
+  value = aws_s3_bucket.filestore.bucket
+}
+
 output "vpc_id" {
   value = module.network.vpc_id
 }
@@ -17,7 +21,9 @@ output "cluster_endpoint" {
 }
 
 output "db_instance_endpoint" {
-  value = module.db.db_instance_endpoint
+  # Host name only (RDS "address"). The RDS "endpoint" is host:5432, which breaks services
+  # that take DB_HOST and DB_PORT separately (airflow-trigger-service, pdf-service).
+  value = module.db.rds_postgres_address
 }
 
 
