@@ -1,3 +1,7 @@
+output "filestore_bucket_name" {
+  value = aws_s3_bucket.filestore.bucket
+}
+
 output "vpc_id" {
   value = module.network.vpc_id
 }

@@ -65,6 +65,33 @@ module "db" {
   environment                   = "${var.cluster_name}"
 }
 
+# Filestore S3 bucket (name from input.yaml: filestore_bucket_name; also written to
+# egov-filestore.fixed-bucketname in egov-demo.yaml by init.go)
+resource "aws_s3_bucket" "filestore" {
+  bucket = <filestore_bucket_name>
+  tags = {
+    Name        = <filestore_bucket_name>
+    Environment = "${var.cluster_name}"
+  }
+}
+
+resource "aws_s3_bucket_public_access_block" "filestore" {
+  bucket                  = aws_s3_bucket.filestore.id
+  block_public_acls       = true
+  block_public_policy     = true
+  ignore_public_acls      = true
+  restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "filestore" {
+  bucket = aws_s3_bucket.filestore.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm = "AES256"
+    }
+  }
+}
+
 data "aws_caller_identity" "current" {}
 
 module "eks" {
