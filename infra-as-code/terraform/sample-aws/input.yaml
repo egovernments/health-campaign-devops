@@ -16,3 +16,10 @@ domain_name: "<domain_name>.digit.org"
 
 # Replace with the name you want to give to your S3 bucket which is used to store the terraform states
 terraform_state_bucket_name: "<bucket_name>"
+
+# Replace with the name you want to give to the S3 bucket used by the filestore service.
+# Terraform creates it (private, encrypted) and init.go writes the same name to
+# egov-filestore.fixed-bucketname in egov-demo.yaml.
+# Must be globally unique and different from terraform_state_bucket_name:
+# lowercase letters, numbers and hyphens only
+filestore_bucket_name: "<filestore_bucket_name>"
